@@ -316,11 +316,13 @@ $('b-gen').onclick = async () => {
   const rows = [], skipped = [];
   for (const line of $('list').value.split(/\r?\n/)) {
     if (!line.trim()) continue;
-    const parts = line.split(/\t|;|,/).map((s) => s.trim()).filter(Boolean);
+    let parts = line.split(/\t|;|,/).map((s) => s.trim()).filter(Boolean);
+    // Línea sin separadores (las tabulaciones se volvieron espacios): «Nombre correo@utpl.edu.ec Cargo»
+    if (parts.length === 1) { const m = parts[0].match(/^(.*?)\s+([^\s@]+@[^\s@]+\.[^\s@]+)\s*(.*)$/); if (m) parts = [m[1], m[2], m[3]].map((x) => x.trim()).filter(Boolean); }
     const correo = (parts.find((p) => p.includes('@')) || '').toLowerCase();
     const rest = parts.filter((p) => !p.includes('@'));
     const nombre = rest[0] || '';
-    if (!nombre || /^nombre/i.test(nombre)) { if (nombre) continue; skipped.push(line); continue; }
+    if (!nombre || /^nombre/i.test(nombre)) { if (nombre) continue; skipped.push(line + ' (no encontré el nombre: separa nombre, correo y cargo con punto y coma)'); continue; }
     if (!correo) { skipped.push(nombre + ' (sin correo)'); continue; }
     if (correo && have.has(correo)) { skipped.push(nombre + ' (ya tiene código)'); continue; }
     if (correo) have.add(correo);
