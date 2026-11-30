@@ -34,7 +34,7 @@
 window.dash = (function () {
   const sets = { asignaturas: window.DATOS_ASIGNATURAS, avance: window.DATOS_AV.avance, guias: window.DATOS_AV.guias, docentes: window.DATOS_AV.docentes, deptos: window.DATOS_AV.deptos, satisfaccion: window.DATOS_SAT };
   const calcs = {}, draws = {}, order = [], cbs = [];
-  const defaults = { facultad: null, carrera: null, estado: null, av_mod: null, av_fac: null, av_car: null, av_vista: null, dep_mod: null, dep_fac: null, dep_dep: null, sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null, sat_dep: null };
+  const defaults = { facultad: null, carrera: null, estado: null, av_mod: null, av_fac: null, av_car: null, av_vista: null, dep_mod: null, dep_fac: null, dep_dep: null, sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null, sat_dep: null, sat_vista: null };
   if (window.AMBITO && window.AMBITO.def) Object.assign(defaults, window.AMBITO.def);
   let params = { ...defaults };
   const data = (id) => {
@@ -162,8 +162,8 @@ window.dash = (function () {
   .pm-seg-lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 0 var(--cds-pad-sm); }
   .pm-seg-btn { font: inherit; font-size: var(--cds-font-size-body); font-weight: 600; border: 0; background: transparent; color: var(--utpl-azul); padding: var(--cds-pad-xs) var(--cds-pad-md); border-radius: 999px; cursor: pointer; }
   .pm-seg-btn[aria-pressed="true"] { background: var(--utpl-azul); color: #FFFFFF; }
-  .pm-vista-car, .pm-vista-dep { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
-  .pm-vista-car[hidden], .pm-vista-dep[hidden] { display: none; }
+  .pm-vista-car, .pm-vista-dep, .pm-svista-car, .pm-svista-dep { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .pm-vista-car[hidden], .pm-vista-dep[hidden], .pm-svista-car[hidden], .pm-svista-dep[hidden] { display: none !important; }
   .pm-lite { background: var(--utpl-azul-claro); }
   .pm-tile .pm-q { font-size: var(--cds-font-size-caption); color: var(--color-fg); font-style: italic; margin-top: 4px; line-height: 1.35; }
   .pm-table tr.pm-subtotal td { font-weight: 600; background: rgba(0, 74, 147, .06); color: var(--utpl-azul-oscuro); }
@@ -562,11 +562,16 @@ window.dash = (function () {
   <button class="pm-back pm-go" type="button" data-go="portada">← Tablero de Gestión Tecnopedagógica</button>
   <header class="pm-head" id="sat-resumen">
     <div class="pm-brand">UTPL · Heteroevaluación al docente</div>
-    <h1>Satisfacción con materiales y recursos educativos · Abril–agosto 2026</h1>
-    <p>Satisfacción promedio de <b data-draw="sat-t-prom">—</b> en el ítem 1 en <b data-draw="sat-t-nrc">—</b> asignaturas de grado de <span data-draw="sat-t-ambito">—</span>.</p>
-    <p class="pm-head-cut">Pregunta evaluada: «El docente utiliza metodologías y estrategias innovadoras que enriquecen el aprendizaje y facilitan la participación».</p>
+    <h1><span data-draw="sat-t-titulo">Satisfacción con materiales y recursos educativos</span> · Abril–agosto 2026</h1>
+    <p>Satisfacción promedio de <b data-draw="sat-t-prom">—</b> en el <span data-draw="sat-t-item">—</span> en <b data-draw="sat-t-nrc">—</b> asignaturas de grado de <span data-draw="sat-t-ambito">—</span>.</p>
+    <p class="pm-head-cut">Pregunta evaluada: <span data-draw="sat-t-pregunta">—</span></p>
   </header>
 
+  <div class="pm-seg" role="group" aria-label="Informe">
+    <span class="pm-seg-lbl">Informe</span>
+    <button class="pm-seg-btn" type="button" data-svista="car" aria-pressed="true">Carreras · Materiales y recursos</button>
+    <button class="pm-seg-btn" type="button" data-svista="dep" aria-pressed="false">Departamentos · Metodologías</button>
+  </div>
   <div class="pm-filters" id="sat-filtros">
     <label>Modalidad
       <select class="pm-sat-mod" aria-label="Modalidad">
@@ -576,13 +581,13 @@ window.dash = (function () {
         <option value="Presencial">Presencial</option>
       </select>
     </label>
-    <label>Facultad
+    <label class="pm-svista-car">Facultad
       <select class="pm-sat-fac" data-draw="sat-f-fac" aria-label="Facultad"></select>
     </label>
-    <label>Carrera
+    <label class="pm-svista-car">Carrera
       <select class="pm-sat-car" data-draw="sat-f-car" aria-label="Carrera"></select>
     </label>
-    <label>Departamento del docente
+    <label class="pm-svista-dep" hidden>Departamento del docente
       <select class="pm-sat-dep" data-draw="sat-f-dep" aria-label="Departamento del docente"></select>
     </label>
     <button class="pm-btn pm-reset pm-sat-reset" type="button">Restablecer</button>
@@ -596,7 +601,7 @@ window.dash = (function () {
     </div>
     <div class="pm-tile pm-t-ok">
       <div class="pm-lbl">Valoración alta</div>
-      <div class="pm-q">Promedio de 3,50 o más en el ítem 1</div>
+      <div class="pm-q">Promedio de 3,50 o más</div>
       <div class="pm-big" data-draw="sat-k-alta">—</div>
       <div class="pm-sub" data-draw="sat-k-alta-p">—</div>
     </div>
@@ -617,7 +622,7 @@ window.dash = (function () {
   <section class="pm-grid">
     <div class="pm-card" id="sat-rangos">
       <h2>Asignaturas por nivel de satisfacción</h2>
-      <p class="pm-note">Porcentaje de asignaturas según su satisfacción en el ítem 1 (metodologías y estrategias innovadoras).</p>
+      <p class="pm-note">Porcentaje de asignaturas según su satisfacción en el <span data-draw="sat-t-item">—</span>.</p>
       <div class="pm-legend">
         <span><span class="pm-dot pm-ok"></span>90 % o más</span>
         <span><span class="pm-dot pm-lite"></span>80 % a 89,9 %</span>
@@ -626,22 +631,27 @@ window.dash = (function () {
       </div>
       <div class="pm-chart" data-draw="sat-c-rangos"></div>
     </div>
-    <div class="pm-card" id="sat-facultad">
+    <div class="pm-svista-car pm-card" id="sat-facultad">
       <h2>Satisfacción por facultad</h2>
-      <p class="pm-note">Promedio en % del ítem 1 en cada facultad responsable de la oferta.</p>
+      <p class="pm-note">Promedio en % del ítem 2 (materiales y recursos educativos) en cada facultad responsable de la oferta.</p>
       <div class="pm-chart" data-draw="sat-c-fac"></div>
     </div>
   </section>
 
-  <section class="pm-card" id="sat-carrera">
+  <section class="pm-svista-car pm-card" id="sat-carrera">
     <h2>Satisfacción por carrera</h2>
-    <p class="pm-note">Promedio en % del ítem 1, de mayor a menor. Azul: en o sobre el promedio; celeste: bajo el promedio; rojo: menos del 80 %. La franja amarilla marca el promedio del ámbito filtrado.</p>
+    <p class="pm-note">Promedio en % del ítem 2 (materiales y recursos educativos), de mayor a menor. Azul: en o sobre el promedio; celeste: bajo el promedio; rojo: menos del 80 %. La franja amarilla marca el promedio del ámbito filtrado.</p>
     <div class="pm-chart" data-draw="sat-c-car"></div>
   </section>
 
-  <section class="pm-card" id="sat-departamento">
+  <section class="pm-card pm-svista-dep" id="sat-dep-graf" hidden>
     <h2>Satisfacción por departamento</h2>
-    <p class="pm-note">Satisfacción en % del ítem 1 según el departamento del docente que dicta la asignatura, con el número de asignaturas con valoración alta, media y baja. Respeta los filtros de modalidad, facultad y carrera.</p>
+    <p class="pm-note">Promedio en % del ítem 1 (metodologías y estrategias innovadoras) según el departamento del docente que dicta la asignatura.</p>
+    <div class="pm-chart" data-draw="sat-c-dep"></div>
+  </section>
+  <section class="pm-card pm-svista-dep" id="sat-departamento" hidden>
+    <h2>Resumen por departamento</h2>
+    <p class="pm-note">Asignaturas evaluadas, valoración alta, media y baja, y satisfacción en % del ítem 1 por departamento del docente.</p>
     <div class="pm-scroll">
       <table class="pm-table">
         <thead><tr>
@@ -656,9 +666,26 @@ window.dash = (function () {
       </table>
     </div>
   </section>
-  <section class="pm-card" id="sat-tabla">
+  <section class="pm-card pm-svista-dep" id="sat-dep-detalle" hidden>
+    <h2>Carreras y asignaturas · <span data-draw="sat-dd-titulo">—</span></h2>
+    <p class="pm-note">Asignaturas que dictan los docentes del departamento elegido, una fila por paralelo, con la carrera a la que pertenecen. Ordenadas por carrera y de mayor a menor satisfacción en el ítem 1.</p>
+    <div class="pm-scroll">
+      <table class="pm-table">
+        <thead><tr>
+          <th>Carrera</th>
+          <th>Asignatura</th>
+          <th class="pm-num">Paralelo</th>
+          <th class="pm-hide-narrow">Modalidad</th>
+          <th>Satisfacción · Ítem 1</th>
+          <th>Valoración</th>
+        </tr></thead>
+        <tbody data-draw="sat-dd-tabla"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="pm-svista-car pm-card" id="sat-tabla">
     <h2>Resumen por carrera</h2>
-    <p class="pm-note">Satisfacción en % del ítem 1 por carrera y número de asignaturas con valoración alta, media y baja.</p>
+    <p class="pm-note">Satisfacción en % del ítem 2 (materiales y recursos educativos) por carrera y número de asignaturas con valoración alta, media y baja.</p>
     <div class="pm-scroll">
       <table class="pm-table">
         <thead><tr>
@@ -668,7 +695,7 @@ window.dash = (function () {
           <th class="pm-num" title="Promedio de 3,50 o más">Valoración alta</th>
           <th class="pm-num" title="Promedio de 3,00 a 3,49">Valoración media</th>
           <th class="pm-num" title="Promedio menor a 3,00">Valoración baja</th>
-          <th>Satisfacción · Ítem 1</th>
+          <th>Satisfacción · Ítem 2</th>
         </tr></thead>
         <tbody data-draw="sat-t-tabla"></tbody>
       </table>
@@ -677,14 +704,14 @@ window.dash = (function () {
 
   <section class="pm-card" id="sat-asignatura" hidden>
     <h2>Satisfacción por asignatura · <span data-draw="sat-a-titulo">—</span></h2>
-    <p class="pm-note">Satisfacción en % del ítem 1 en cada asignatura de la carrera elegida, de mayor a menor. Si una asignatura tiene varios paralelos, se promedian. Azul: en o sobre el promedio de la carrera; celeste: bajo el promedio; rojo: menos del 80 %.</p>
+    <p class="pm-note">Satisfacción en % del ítem 2 (materiales y recursos educativos) en cada asignatura de la carrera elegida, de mayor a menor. Si una asignatura tiene varios paralelos, se promedian. Azul: en o sobre el promedio de la carrera; celeste: bajo el promedio; rojo: menos del 80 %.</p>
     <div class="pm-scroll">
       <table class="pm-table">
         <thead><tr>
           <th>Asignatura</th>
           <th class="pm-num">Paralelos</th>
           <th class="pm-hide-narrow">Modalidad</th>
-          <th>Satisfacción · Ítem 1</th>
+          <th>Satisfacción · Ítem 2</th>
           <th>Valoración</th>
         </tr></thead>
         <tbody data-draw="sat-a-tabla"></tbody>
@@ -1508,12 +1535,12 @@ window.dash = (function () {
   // Vista
   dash.onData(() => {
     const v = dash.params().av_vista || 'carrera';
-    document.querySelectorAll('.pm-vista-car').forEach((e) => { e.hidden = v !== 'carrera'; });
-    document.querySelectorAll('.pm-vista-dep').forEach((e) => { e.hidden = v !== 'departamento'; });
-    document.querySelectorAll('.pm-seg-btn').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.vista === v)); });
+    document.querySelectorAll('#material-2026 .pm-vista-car').forEach((e) => { e.hidden = v !== 'carrera'; });
+    document.querySelectorAll('#material-2026 .pm-vista-dep').forEach((e) => { e.hidden = v !== 'departamento'; });
+    document.querySelectorAll('#material-2026 .pm-seg-btn').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.vista === v)); });
     document.querySelectorAll('.pm-dep-mod').forEach((sel) => { sel.value = P().m; });
   });
-  document.querySelectorAll('.pm-seg-btn').forEach((b) => b.addEventListener('click', () => dash.setParams({av_vista: b.dataset.vista})));
+  document.querySelectorAll('#material-2026 .pm-seg-btn').forEach((b) => b.addEventListener('click', () => dash.setParams({av_vista: b.dataset.vista})));
 
   // Filtros
   dash.draw('dep-f-fac', (sel) => {
@@ -1622,18 +1649,34 @@ window.dash = (function () {
   const pct = new Intl.NumberFormat('es-EC', {style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1});
   const int = new Intl.NumberFormat('es-EC');
   const sortEs = (a, b) => a.localeCompare(b, 'es');
-  const P = () => { const p = dash.params(); return {n: p.sat_niv ?? '', m: p.sat_mod || '', f: p.sat_fac || '', c: p.sat_car || '', q: p.sat_cue || '', d: p.sat_dep || ''}; };
+  const P = () => { const p = dash.params(); const v = p.sat_vista === 'dep' ? 'dep' : 'car'; return {v, n: p.sat_niv ?? '', m: p.sat_mod || '', f: v === 'car' ? p.sat_fac || '' : '', c: v === 'car' ? p.sat_car || '' : '', q: p.sat_cue || '', d: v === 'dep' ? p.sat_dep || '' : ''}; };
   const all = () => { const d = dash.data('satisfaccion'); return d.status === 'ok' ? d.data : null; };
   const filt = (rows, s, skip = {}) => rows.filter((r) => (!s.n || r.nivel === s.n) && (!s.m || r.modalidad === s.m) && (skip.f || !s.f || r.facultad === s.f) && (skip.c || !s.c || r.carrera === s.c) && (!s.q || r.cuestionario === s.q) && (skip.d || !s.d || r.departamento === s.d));
-  const prom = (r) => r.p8 / 100; // Ítem 1 · Metodologías y estrategias innovadoras
+  // Informe por carreras: ítem 2 (pregunta 9) · Materiales y recursos educativos. Informe por departamentos: ítem 1 (pregunta 8) · Metodologías y estrategias innovadoras.
+  let VISTA = 'car';
+  const prom = (r) => (VISTA === 'dep' ? r.p8 : r.p9) / 100;
+  const ITEM = {car: 'ítem 2 (materiales y recursos educativos)', dep: 'ítem 1 (metodologías y estrategias innovadoras)'};
+  const PREG = {car: '«El docente pone a disposición en el aula virtual materiales y recursos educativos».', dep: '«El docente utiliza metodologías y estrategias innovadoras que enriquecen el aprendizaje y facilitan la participación».'};
   const val = (p) => p >= 0.875 ? 'alta' : p >= 0.75 ? 'media' : 'baja';
   const agg = (rows) => ({n: rows.length, p: d3.mean(rows, prom) || 0, alta: rows.filter((r) => val(prom(r)) === 'alta').length, media: rows.filter((r) => val(prom(r)) === 'media').length, baja: rows.filter((r) => val(prom(r)) === 'baja').length});
   const cur = () => { const r = all(); return r ? agg(filt(r, P())) : null; };
+  dash.onData(() => {
+    const s = P(); VISTA = s.v;
+    const pg = document.getElementById('satisfaccion-2026'); if (!pg) return;
+    pg.querySelectorAll('.pm-svista-car').forEach((e) => { e.hidden = s.v !== 'car'; });
+    pg.querySelectorAll('.pm-svista-dep').forEach((e) => { e.hidden = s.v !== 'dep'; });
+    pg.querySelectorAll('[data-svista]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.svista === s.v)); });
+    const ddt = document.getElementById('sat-dep-detalle'); if (ddt) ddt.hidden = s.v !== 'dep' || !s.d;
+  });
+  document.querySelectorAll('#satisfaccion-2026 [data-svista]').forEach((b) => b.addEventListener('click', () => dash.setParams({sat_vista: b.dataset.svista === 'dep' ? 'dep' : null, sat_fac: null, sat_car: null, sat_dep: null})));
+  dash.draw('sat-t-item', (el) => { el.textContent = ITEM[P().v]; });
+  dash.draw('sat-t-titulo', (el) => { el.textContent = P().v === 'dep' ? 'Satisfacción con metodologías y estrategias innovadoras' : 'Satisfacción con materiales y recursos educativos'; });
+  dash.draw('sat-t-pregunta', (el) => { el.textContent = PREG[P().v]; });
   const set = (name, fn) => dash.draw(name, (el) => { const a = cur(); el.textContent = a && a.n ? fn(a) : '—'; });
   set('sat-t-prom', (a) => pct.format(a.p));
   set('sat-t-nrc', (a) => int.format(a.n));
   set('sat-k-prom', (a) => pct.format(a.p));
-  set('sat-k-nrc', (a) => 'Ítem 1 · ' + int.format(a.n) + ' asignaturas evaluadas');
+  set('sat-k-nrc', (a) => (P().v === 'dep' ? 'Ítem 1 · ' : 'Ítem 2 · ') + int.format(a.n) + ' asignaturas evaluadas');
   ['alta', 'media', 'baja'].forEach((k) => { set('sat-k-' + k, (a) => int.format(a[k])); set('sat-k-' + k + '-p', (a) => pct.format(a[k] / a.n) + ' de las asignaturas'); });
   dash.draw('sat-t-ambito', (el) => {
     const s = P();
@@ -1751,6 +1794,38 @@ window.dash = (function () {
       svg.append('rect').attr('x', 0).attr('y', y0 + 20).attr('width', W).attr('height', barH).attr('rx', barH / 2).style('fill', 'var(--cds-chart-grid)');
       svg.append('rect').attr('class', 'pm-seg').attr('x', 0).attr('y', y0 + 20).attr('width', Math.max(barH, x(d.p))).attr('height', barH).attr('rx', barH / 2)
         .style('fill', d.p < 0.8 ? 'var(--utpl-rojo)' : d.p >= ref ? 'var(--utpl-azul)' : 'var(--utpl-azul-claro)')
+        .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.f], ['', 'Satisfacción ítem 2: ' + pct.format(d.p)], ['', 'Valoración alta: ' + int.format(d.alta) + ' · media: ' + int.format(d.media) + ' · baja: ' + int.format(d.baja)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
+        .on('pointerleave', () => { tip.hidden = true; });
+    });
+    const yb = data.length * block + 14;
+    svg.append('text').attr('x', 0).attr('y', yb).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text('La barra empieza en ' + Math.round(lo * 100) + ' % para que se vean mejor las diferencias.');
+    el.appendChild(tip);
+    anim(el);
+  });
+
+  // Por departamento (barras, informe de departamentos)
+  dash.draw('sat-c-dep', (el) => {
+    el.replaceChildren();
+    const r = all(); if (!r) return;
+    const s = P();
+    const base = filt(r, s, {d: true});
+    const data = d3.groups(base, (x) => x.departamento || 'Sin departamento').map(([f, rs]) => ({f: f.replace(/^Departamento de /, ''), dp: f, ...agg(rs)})).filter((d) => !s.d || d.dp === s.d).sort((a, b) => b.p - a.p);
+    const ref = agg(base).p;
+    const W = Math.max(280, el.clientWidth), barH = 18, block = 46;
+    const H = data.length * block + 22;
+    el.style.minHeight = Math.max(H, 160) + 'px';
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('font-size', 12).style('font-family', 'var(--font-anthropic-sans)');
+    const lo = Math.max(0, Math.floor(((d3.min(data, (d) => d.p) ?? 0.8) - 0.04) * 20) / 20);
+    const x = d3.scaleLinear([lo, 1], [0, W]);
+    const tip = document.createElement('div'); tip.className = 'pm-tip'; tip.hidden = true;
+    data.forEach((d, i) => {
+      const y0 = i * block;
+      const val = svg.append('text').attr('x', W).attr('y', y0 + 13).attr('text-anchor', 'end').attr('font-weight', 600).style('fill', 'var(--utpl-azul-oscuro)').text(pct.format(d.p) + ' · ' + int.format(d.n) + ' asignaturas');
+      const name = svg.append('text').attr('x', 0).attr('y', y0 + 13).attr('font-weight', 600).attr('fill', 'var(--color-fg)');
+      fitText(name, d.f, W - val.node().getComputedTextLength() - 12);
+      svg.append('rect').attr('x', 0).attr('y', y0 + 20).attr('width', W).attr('height', barH).attr('rx', barH / 2).style('fill', 'var(--cds-chart-grid)');
+      svg.append('rect').attr('class', 'pm-seg').attr('x', 0).attr('y', y0 + 20).attr('width', Math.max(barH, x(d.p))).attr('height', barH).attr('rx', barH / 2)
+        .style('fill', d.p < 0.8 ? 'var(--utpl-rojo)' : d.p >= ref ? 'var(--utpl-azul)' : 'var(--utpl-azul-claro)')
         .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.f], ['', 'Satisfacción ítem 1: ' + pct.format(d.p)], ['', 'Valoración alta: ' + int.format(d.alta) + ' · media: ' + int.format(d.media) + ' · baja: ' + int.format(d.baja)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
         .on('pointerleave', () => { tip.hidden = true; });
     });
@@ -1800,7 +1875,7 @@ window.dash = (function () {
     g.append('text').attr('x', (d) => x(d.p) + 11).attr('y', (d, i) => y(i)).attr('dy', '0.35em').attr('fill', 'var(--color-fg)').text((d) => pct.format(d.p)).append('tspan').attr('fill', 'var(--color-fg-muted)').text((d) => ' · ' + d.n);
     const tip = document.createElement('div'); tip.className = 'pm-tip'; tip.hidden = true; el.appendChild(tip);
     g.append('rect').attr('x', 0).attr('width', W).attr('y', (d, i) => top + i * rowH).attr('height', rowH).attr('fill', 'transparent')
-      .on('pointermove', function (e, d) { d3.select(this.parentNode).select('circle').attr('r', 8.5); const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.c], ['', 'Satisfacción ítem 1: ' + pct.format(d.p)], ['', 'Valoración alta: ' + int.format(d.alta) + ' · media: ' + int.format(d.media) + ' · baja: ' + int.format(d.baja)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
+      .on('pointermove', function (e, d) { d3.select(this.parentNode).select('circle').attr('r', 8.5); const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.c], ['', 'Satisfacción ítem 2: ' + pct.format(d.p)], ['', 'Valoración alta: ' + int.format(d.alta) + ' · media: ' + int.format(d.media) + ' · baja: ' + int.format(d.baja)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
       .on('pointerleave', function () { d3.select(this.parentNode).select('circle').attr('r', 6.5); tip.hidden = true; });
     anim(el);
   });
@@ -1840,8 +1915,30 @@ window.dash = (function () {
     }));
   });
 
+  // Departamento elegido: carreras y asignaturas
+  dash.draw('sat-dd-titulo', (el) => { el.textContent = P().d || '—'; });
+  dash.draw('sat-dd-tabla', (tb) => {
+    const r = all(), s = P(); if (!r || s.v !== 'dep' || !s.d) { tb.replaceChildren(); return; }
+    const rows = filt(r, s), ref = agg(rows).p;
+    const by = rows.map((x) => ({c: x.carrera, a: x.asignatura, par: x.paralelo || '—', mods: x.modalidad, p: prom(x)})).sort((x, y) => sortEs(x.c, y.c) || y.p - x.p || sortEs(x.a, y.a));
+    tb.replaceChildren(...by.map((d) => {
+      const tr = document.createElement('tr');
+      const bar = document.createElement('td'); const w = document.createElement('div'); w.className = 'pm-bar';
+      const sp = document.createElement('span'); sp.textContent = pct.format(d.p);
+      const i = document.createElement('i'); const b = document.createElement('b');
+      b.style.width = (d.p * 100) + '%'; b.style.setProperty('--pm-c', d.p < 0.8 ? 'var(--utpl-rojo)' : d.p >= ref ? 'var(--utpl-azul)' : 'var(--utpl-azul-claro)');
+      i.appendChild(b); w.append(sp, i); bar.appendChild(w);
+      const [lab, col] = nivel(d.p);
+      const nv = document.createElement('td'); const pill = document.createElement('span');
+      pill.textContent = lab; pill.style.cssText = 'display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid ' + col + ';color:var(--color-fg)';
+      nv.appendChild(pill);
+      tr.append(td(d.c), td(d.a), td(d.par, 'pm-num'), td(d.mods, 'pm-hide-narrow'), bar, nv);
+      return tr;
+    }));
+  });
+
   // Por asignatura (solo con una carrera elegida)
-  dash.onData(() => { const sec = document.getElementById('sat-asignatura'); if (sec) sec.hidden = !P().c; });
+  dash.onData(() => { const sec = document.getElementById('sat-asignatura'); if (sec) sec.hidden = P().v !== 'car' || !P().c; });
   dash.draw('sat-a-titulo', (el) => { el.textContent = P().c || '—'; });
   const nivel = (p) => ({alta: ['Alta', 'var(--utpl-azul)'], media: ['Media', 'var(--utpl-amarillo)'], baja: ['Baja', 'var(--utpl-rojo)']})[val(p)];
   dash.draw('sat-a-tabla', (tb) => {
@@ -1876,7 +1973,7 @@ window.dash = (function () {
   var lista = A.nombres.join(' y ');
   // Sin vista por departamentos
   document.querySelectorAll('.pm-seg').forEach(function (e) { e.hidden = true; e.style.display = 'none'; });
-  document.querySelectorAll('.pm-vista-dep').forEach(function (e) { e.remove(); });
+  document.querySelectorAll('.pm-vista-dep, .pm-svista-dep').forEach(function (e) { e.remove(); });
   // Aviso de ámbito y de datos vacíos en cada tablero
   var pages = { 'tablero': window.DATOS_ASIGNATURAS.length, 'material-2026': window.DATOS_AV.avance.length, 'satisfaccion-2026': window.DATOS_SAT.length };
   Object.keys(pages).forEach(function (id) {
