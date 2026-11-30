@@ -563,26 +563,17 @@ window.dash = (function () {
   <header class="pm-head" id="sat-resumen">
     <div class="pm-brand">UTPL · Heteroevaluación al docente</div>
     <h1>Satisfacción con materiales y recursos educativos · Abril–agosto 2026</h1>
-    <p>Satisfacción promedio de <b data-draw="sat-t-prom">—</b> en <b data-draw="sat-t-nrc">—</b> asignaturas evaluadas de <span data-draw="sat-t-ambito">—</span>.</p>
-    <p class="pm-head-cut">Los estudiantes evalúan al docente en tres preguntas: 8) Utiliza materiales y recursos educativos de calidad; 9) Utiliza herramientas tecnológicas que favorecen mi aprendizaje; 10) Relaciona los contenidos con situaciones prácticas. La escala de 1 a 4 se expresa en %. Incluye tecnologías del periodo junio–agosto 2026.</p>
+    <p>Satisfacción promedio de <b data-draw="sat-t-prom">—</b> en el ítem 1 en <b data-draw="sat-t-nrc">—</b> asignaturas de grado de <span data-draw="sat-t-ambito">—</span>.</p>
+    <p class="pm-head-cut">Pregunta evaluada: «El docente utiliza metodologías y estrategias innovadoras que enriquecen el aprendizaje y facilitan la participación».</p>
   </header>
 
   <div class="pm-filters" id="sat-filtros">
-    <label>Nivel académico
-      <select class="pm-sat-niv" aria-label="Nivel académico">
-        <option value="">Todos los niveles</option>
-        <option value="Grado">Grado</option>
-        <option value="Posgrado">Posgrado</option>
-        <option value="Técnico tecnológico">Técnico tecnológico</option>
-      </select>
-    </label>
     <label>Modalidad
       <select class="pm-sat-mod" aria-label="Modalidad">
         <option value="">Todas las modalidades</option>
         <option value="En línea">En línea</option>
         <option value="A distancia">A distancia</option>
         <option value="Presencial">Presencial</option>
-        <option value="Híbrida">Híbrida</option>
       </select>
     </label>
     <label>Facultad
@@ -590,13 +581,6 @@ window.dash = (function () {
     </label>
     <label>Carrera
       <select class="pm-sat-car" data-draw="sat-f-car" aria-label="Carrera"></select>
-    </label>
-    <label>Tipo de encuesta de heteroevaluación
-      <select class="pm-sat-cue" aria-label="Tipo de encuesta de heteroevaluación">
-        <option value="">Asignaturas y prácticum</option>
-        <option value="Asignaturas">Asignaturas</option>
-        <option value="Prácticum">Prácticum</option>
-      </select>
     </label>
     <button class="pm-btn pm-reset pm-sat-reset" type="button">Restablecer</button>
   </div>
@@ -608,29 +592,29 @@ window.dash = (function () {
       <div class="pm-sub" data-draw="sat-k-nrc">—</div>
     </div>
     <div class="pm-tile pm-t-ok">
-      <div class="pm-lbl">Pregunta 8</div>
-      <div class="pm-q">«Utiliza materiales y recursos educativos de calidad.»</div>
-      <div class="pm-big" data-draw="sat-k-p8">—</div>
-      <div class="pm-sub">Promedio en %</div>
+      <div class="pm-lbl">Valoración alta</div>
+      <div class="pm-q">Promedio de 3,50 o más en el ítem 1</div>
+      <div class="pm-big" data-draw="sat-k-alta">—</div>
+      <div class="pm-sub" data-draw="sat-k-alta-p">—</div>
     </div>
     <div class="pm-tile pm-t-warn">
-      <div class="pm-lbl">Pregunta 9</div>
-      <div class="pm-q">«Utiliza herramientas tecnológicas que favorecen mi aprendizaje.»</div>
-      <div class="pm-big" data-draw="sat-k-p9">—</div>
-      <div class="pm-sub">Promedio en %</div>
+      <div class="pm-lbl">Valoración media</div>
+      <div class="pm-q">Promedio de 3,00 a 3,49</div>
+      <div class="pm-big" data-draw="sat-k-media">—</div>
+      <div class="pm-sub" data-draw="sat-k-media-p">—</div>
     </div>
-    <div class="pm-tile pm-t-ok">
-      <div class="pm-lbl">Pregunta 10</div>
-      <div class="pm-q">«Relaciona los contenidos con situaciones prácticas.»</div>
-      <div class="pm-big" data-draw="sat-k-p10">—</div>
-      <div class="pm-sub">Promedio en %</div>
+    <div class="pm-tile pm-t-bad">
+      <div class="pm-lbl">Valoración baja</div>
+      <div class="pm-q">Promedio menor a 3,00</div>
+      <div class="pm-big" data-draw="sat-k-baja">—</div>
+      <div class="pm-sub" data-draw="sat-k-baja-p">—</div>
     </div>
   </section>
 
   <section class="pm-grid">
     <div class="pm-card" id="sat-rangos">
       <h2>Asignaturas por nivel de satisfacción</h2>
-      <p class="pm-note">Porcentaje de asignaturas según su satisfacción promedio con materiales y recursos.</p>
+      <p class="pm-note">Porcentaje de asignaturas según su satisfacción en el ítem 1 (metodologías y estrategias innovadoras).</p>
       <div class="pm-legend">
         <span><span class="pm-dot pm-ok"></span>90 % o más</span>
         <span><span class="pm-dot pm-lite"></span>80 % a 89,9 %</span>
@@ -641,30 +625,30 @@ window.dash = (function () {
     </div>
     <div class="pm-card" id="sat-facultad">
       <h2>Satisfacción por facultad</h2>
-      <p class="pm-note">Promedio en % de las preguntas 8, 9 y 10 en cada facultad responsable de la oferta.</p>
+      <p class="pm-note">Promedio en % del ítem 1 en cada facultad responsable de la oferta.</p>
       <div class="pm-chart" data-draw="sat-c-fac"></div>
     </div>
   </section>
 
   <section class="pm-card" id="sat-carrera">
     <h2>Satisfacción por carrera</h2>
-    <p class="pm-note">Promedio en % de las preguntas 8, 9 y 10, de mayor a menor. Azul: en o sobre el promedio; celeste: bajo el promedio; rojo: menos del 80 %. La franja amarilla marca el promedio del ámbito filtrado.</p>
+    <p class="pm-note">Promedio en % del ítem 1, de mayor a menor. Azul: en o sobre el promedio; celeste: bajo el promedio; rojo: menos del 80 %. La franja amarilla marca el promedio del ámbito filtrado.</p>
     <div class="pm-chart" data-draw="sat-c-car"></div>
   </section>
 
   <section class="pm-card" id="sat-tabla">
     <h2>Resumen por carrera</h2>
-    <p class="pm-note">Promedio en % de cada pregunta (P8 materiales y recursos de calidad, P9 herramientas tecnológicas, P10 relación con situaciones prácticas) y de las tres juntas, por carrera.</p>
+    <p class="pm-note">Satisfacción en % del ítem 1 por carrera y número de asignaturas con valoración alta, media y baja.</p>
     <div class="pm-scroll">
       <table class="pm-table">
         <thead><tr>
           <th>Carrera</th>
           <th class="pm-hide-narrow">Facultad</th>
           <th class="pm-num">Asignaturas</th>
-          <th class="pm-num" title="Utiliza materiales y recursos educativos de calidad">P8 · Materiales y recursos</th>
-          <th class="pm-num" title="Utiliza herramientas tecnológicas que favorecen mi aprendizaje">P9 · Herramientas tecnológicas</th>
-          <th class="pm-num" title="Relaciona los contenidos con situaciones prácticas">P10 · Situaciones prácticas</th>
-          <th>Satisfacción promedio</th>
+          <th class="pm-num" title="Promedio de 3,50 o más">Valoración alta</th>
+          <th class="pm-num" title="Promedio de 3,00 a 3,49">Valoración media</th>
+          <th class="pm-num" title="Promedio menor a 3,00">Valoración baja</th>
+          <th>Satisfacción · Ítem 1</th>
         </tr></thead>
         <tbody data-draw="sat-t-tabla"></tbody>
       </table>
@@ -673,18 +657,15 @@ window.dash = (function () {
 
   <section class="pm-card" id="sat-asignatura" hidden>
     <h2>Satisfacción por asignatura · <span data-draw="sat-a-titulo">—</span></h2>
-    <p class="pm-note">Promedio en % de las preguntas 8, 9 y 10 en cada asignatura de la carrera elegida, de mayor a menor. Si una asignatura tiene varios paralelos, se promedian. Azul: en o sobre el promedio de la carrera; celeste: bajo el promedio; rojo: menos del 80 %.</p>
+    <p class="pm-note">Satisfacción en % del ítem 1 en cada asignatura de la carrera elegida, de mayor a menor. Si una asignatura tiene varios paralelos, se promedian. Azul: en o sobre el promedio de la carrera; celeste: bajo el promedio; rojo: menos del 80 %.</p>
     <div class="pm-scroll">
       <table class="pm-table">
         <thead><tr>
           <th>Asignatura</th>
           <th class="pm-num">Paralelos</th>
           <th class="pm-hide-narrow">Modalidad</th>
-          <th class="pm-num" title="Utiliza materiales y recursos educativos de calidad">P8 · Materiales y recursos</th>
-          <th class="pm-num" title="Utiliza herramientas tecnológicas que favorecen mi aprendizaje">P9 · Herramientas tecnológicas</th>
-          <th class="pm-num" title="Relaciona los contenidos con situaciones prácticas">P10 · Situaciones prácticas</th>
-          <th>Satisfacción promedio</th>
-          <th>Nivel</th>
+          <th>Satisfacción · Ítem 1</th>
+          <th>Valoración</th>
         </tr></thead>
         <tbody data-draw="sat-a-tabla"></tbody>
       </table>
@@ -1624,21 +1605,20 @@ window.dash = (function () {
   const P = () => { const p = dash.params(); return {n: p.sat_niv ?? '', m: p.sat_mod || '', f: p.sat_fac || '', c: p.sat_car || '', q: p.sat_cue || ''}; };
   const all = () => { const d = dash.data('satisfaccion'); return d.status === 'ok' ? d.data : null; };
   const filt = (rows, s, skip = {}) => rows.filter((r) => (!s.n || r.nivel === s.n) && (!s.m || r.modalidad === s.m) && (skip.f || !s.f || r.facultad === s.f) && (skip.c || !s.c || r.carrera === s.c) && (!s.q || r.cuestionario === s.q));
-  const prom = (r) => (r.p8 + r.p9 + r.p10) / 300;
-  const agg = (rows) => ({n: rows.length, p8: d3.mean(rows, (r) => r.p8) / 100 || 0, p9: d3.mean(rows, (r) => r.p9) / 100 || 0, p10: d3.mean(rows, (r) => r.p10) / 100 || 0, p: d3.mean(rows, prom) || 0});
+  const prom = (r) => r.p8 / 100; // Ítem 1 · Metodologías y estrategias innovadoras
+  const val = (p) => p >= 0.875 ? 'alta' : p >= 0.75 ? 'media' : 'baja';
+  const agg = (rows) => ({n: rows.length, p: d3.mean(rows, prom) || 0, alta: rows.filter((r) => val(prom(r)) === 'alta').length, media: rows.filter((r) => val(prom(r)) === 'media').length, baja: rows.filter((r) => val(prom(r)) === 'baja').length});
   const cur = () => { const r = all(); return r ? agg(filt(r, P())) : null; };
   const set = (name, fn) => dash.draw(name, (el) => { const a = cur(); el.textContent = a && a.n ? fn(a) : '—'; });
   set('sat-t-prom', (a) => pct.format(a.p));
   set('sat-t-nrc', (a) => int.format(a.n));
   set('sat-k-prom', (a) => pct.format(a.p));
-  set('sat-k-nrc', (a) => int.format(a.n) + ' asignaturas evaluadas');
-  set('sat-k-p8', (a) => pct.format(a.p8));
-  set('sat-k-p9', (a) => pct.format(a.p9));
-  set('sat-k-p10', (a) => pct.format(a.p10));
+  set('sat-k-nrc', (a) => 'Ítem 1 · ' + int.format(a.n) + ' asignaturas evaluadas');
+  ['alta', 'media', 'baja'].forEach((k) => { set('sat-k-' + k, (a) => int.format(a[k])); set('sat-k-' + k + '-p', (a) => pct.format(a[k] / a.n) + ' de las asignaturas'); });
   dash.draw('sat-t-ambito', (el) => {
     const s = P();
     let t = s.c ? 'la carrera ' + s.c : s.f ? 'la Facultad de ' + s.f : 'todas las facultades';
-    const extra = [s.n && s.n.toLowerCase(), s.m && s.m.toLowerCase(), s.q && s.q.toLowerCase()].filter(Boolean);
+    const extra = [s.m && s.m.toLowerCase()].filter(Boolean);
     if (extra.length) t += ' (' + extra.join(', ') + ')';
     el.textContent = t;
   });
@@ -1744,7 +1724,7 @@ window.dash = (function () {
       svg.append('rect').attr('x', 0).attr('y', y0 + 20).attr('width', W).attr('height', barH).attr('rx', barH / 2).style('fill', 'var(--cds-chart-grid)');
       svg.append('rect').attr('class', 'pm-seg').attr('x', 0).attr('y', y0 + 20).attr('width', Math.max(barH, x(d.p))).attr('height', barH).attr('rx', barH / 2)
         .style('fill', d.p < 0.8 ? 'var(--utpl-rojo)' : d.p >= ref ? 'var(--utpl-azul)' : 'var(--utpl-azul-claro)')
-        .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.f], ['', 'Satisfacción: ' + pct.format(d.p)], ['', 'P8 Materiales y recursos: ' + pct.format(d.p8)], ['', 'P9 Herramientas tecnológicas: ' + pct.format(d.p9)], ['', 'P10 Situaciones prácticas: ' + pct.format(d.p10)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
+        .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.f], ['', 'Satisfacción ítem 1: ' + pct.format(d.p)], ['', 'Valoración alta: ' + int.format(d.alta) + ' · media: ' + int.format(d.media) + ' · baja: ' + int.format(d.baja)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
         .on('pointerleave', () => { tip.hidden = true; });
     });
     const yb = data.length * block + 14;
@@ -1793,7 +1773,7 @@ window.dash = (function () {
     g.append('text').attr('x', (d) => x(d.p) + 11).attr('y', (d, i) => y(i)).attr('dy', '0.35em').attr('fill', 'var(--color-fg)').text((d) => pct.format(d.p)).append('tspan').attr('fill', 'var(--color-fg-muted)').text((d) => ' · ' + d.n);
     const tip = document.createElement('div'); tip.className = 'pm-tip'; tip.hidden = true; el.appendChild(tip);
     g.append('rect').attr('x', 0).attr('width', W).attr('y', (d, i) => top + i * rowH).attr('height', rowH).attr('fill', 'transparent')
-      .on('pointermove', function (e, d) { d3.select(this.parentNode).select('circle').attr('r', 8.5); const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.c], ['', 'Satisfacción: ' + pct.format(d.p)], ['', 'P8 Materiales y recursos: ' + pct.format(d.p8)], ['', 'P9 Herramientas tecnológicas: ' + pct.format(d.p9)], ['', 'P10 Situaciones prácticas: ' + pct.format(d.p10)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
+      .on('pointermove', function (e, d) { d3.select(this.parentNode).select('circle').attr('r', 8.5); const [px, py] = d3.pointer(e, el); tipShow(el, tip, [['pm-tip-k', d.c], ['', 'Satisfacción ítem 1: ' + pct.format(d.p)], ['', 'Valoración alta: ' + int.format(d.alta) + ' · media: ' + int.format(d.media) + ' · baja: ' + int.format(d.baja)], ['', int.format(d.n) + ' asignaturas evaluadas']], px, py); })
       .on('pointerleave', function () { d3.select(this.parentNode).select('circle').attr('r', 6.5); tip.hidden = true; });
     anim(el);
   });
@@ -1811,7 +1791,7 @@ window.dash = (function () {
       const i = document.createElement('i'); const b = document.createElement('b');
       b.style.width = (d.p * 100) + '%'; b.style.setProperty('--pm-c', d.p < 0.8 ? 'var(--utpl-rojo)' : d.p >= ref ? 'var(--utpl-azul)' : 'var(--utpl-azul-claro)');
       i.appendChild(b); w.append(sp, i); bar.appendChild(w);
-      tr.append(td(d.c), td(d.f, 'pm-hide-narrow'), td(int.format(d.n), 'pm-num'), td(pct.format(d.p8), 'pm-num'), td(pct.format(d.p9), 'pm-num'), td(pct.format(d.p10), 'pm-num'), bar);
+      tr.append(td(d.c), td(d.f, 'pm-hide-narrow'), td(int.format(d.n), 'pm-num'), td(int.format(d.alta), 'pm-num'), td(int.format(d.media), 'pm-num'), td(int.format(d.baja), 'pm-num'), bar);
       return tr;
     }));
   });
@@ -1819,7 +1799,7 @@ window.dash = (function () {
   // Por asignatura (solo con una carrera elegida)
   dash.onData(() => { const sec = document.getElementById('sat-asignatura'); if (sec) sec.hidden = !P().c; });
   dash.draw('sat-a-titulo', (el) => { el.textContent = P().c || '—'; });
-  const nivel = (p) => p >= 0.9 ? ['90 % o más', 'var(--utpl-azul)'] : p >= 0.8 ? ['80 % a 89,9 %', 'var(--utpl-azul-claro)'] : p >= 0.7 ? ['70 % a 79,9 %', 'var(--utpl-amarillo)'] : ['Menos de 70 %', 'var(--utpl-rojo)'];
+  const nivel = (p) => ({alta: ['Alta', 'var(--utpl-azul)'], media: ['Media', 'var(--utpl-amarillo)'], baja: ['Baja', 'var(--utpl-rojo)']})[val(p)];
   dash.draw('sat-a-tabla', (tb) => {
     const r = all(), s = P(); if (!r || !s.c) { tb.replaceChildren(); return; }
     const rows = filt(r, s), ref = agg(rows).p;
@@ -1835,7 +1815,7 @@ window.dash = (function () {
       const nv = document.createElement('td'); const pill = document.createElement('span');
       pill.textContent = lab; pill.style.cssText = 'display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid ' + col + ';color:var(--color-fg)';
       nv.appendChild(pill);
-      tr.append(td(d.a), td(int.format(d.n), 'pm-num'), td(d.mods, 'pm-hide-narrow'), td(pct.format(d.p8), 'pm-num'), td(pct.format(d.p9), 'pm-num'), td(pct.format(d.p10), 'pm-num'), bar, nv);
+      tr.append(td(d.a), td(int.format(d.n), 'pm-num'), td(d.mods, 'pm-hide-narrow'), bar, nv);
       return tr;
     }));
   });
