@@ -34,7 +34,7 @@
 window.dash = (function () {
   const sets = { asignaturas: window.DATOS_ASIGNATURAS, avance: window.DATOS_AV.avance, guias: window.DATOS_AV.guias, docentes: window.DATOS_AV.docentes, deptos: window.DATOS_AV.deptos, satisfaccion: window.DATOS_SAT };
   const calcs = {}, draws = {}, order = [], cbs = [];
-  const defaults = { facultad: null, carrera: null, estado: null, av_mod: null, av_fac: null, av_car: null, av_vista: null, dep_mod: null, dep_fac: null, dep_dep: null, sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null };
+  const defaults = { facultad: null, carrera: null, estado: null, av_mod: null, av_fac: null, av_car: null, av_vista: null, dep_mod: null, dep_fac: null, dep_dep: null, sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null, sat_dep: null };
   if (window.AMBITO && window.AMBITO.def) Object.assign(defaults, window.AMBITO.def);
   let params = { ...defaults };
   const data = (id) => {
@@ -582,6 +582,9 @@ window.dash = (function () {
     <label>Carrera
       <select class="pm-sat-car" data-draw="sat-f-car" aria-label="Carrera"></select>
     </label>
+    <label>Departamento del docente
+      <select class="pm-sat-dep" data-draw="sat-f-dep" aria-label="Departamento del docente"></select>
+    </label>
     <button class="pm-btn pm-reset pm-sat-reset" type="button">Restablecer</button>
   </div>
 
@@ -636,6 +639,23 @@ window.dash = (function () {
     <div class="pm-chart" data-draw="sat-c-car"></div>
   </section>
 
+  <section class="pm-card" id="sat-departamento">
+    <h2>Satisfacción por departamento</h2>
+    <p class="pm-note">Satisfacción en % del ítem 1 según el departamento del docente que dicta la asignatura, con el número de asignaturas con valoración alta, media y baja. Respeta los filtros de modalidad, facultad y carrera.</p>
+    <div class="pm-scroll">
+      <table class="pm-table">
+        <thead><tr>
+          <th>Departamento</th>
+          <th class="pm-num">Asignaturas</th>
+          <th class="pm-num" title="Promedio de 3,50 o más">Valoración alta</th>
+          <th class="pm-num" title="Promedio de 3,00 a 3,49">Valoración media</th>
+          <th class="pm-num" title="Promedio menor a 3,00">Valoración baja</th>
+          <th>Satisfacción · Ítem 1</th>
+        </tr></thead>
+        <tbody data-draw="sat-d-tabla"></tbody>
+      </table>
+    </div>
+  </section>
   <section class="pm-card" id="sat-tabla">
     <h2>Resumen por carrera</h2>
     <p class="pm-note">Satisfacción en % del ítem 1 por carrera y número de asignaturas con valoración alta, media y baja.</p>
@@ -1602,9 +1622,9 @@ window.dash = (function () {
   const pct = new Intl.NumberFormat('es-EC', {style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1});
   const int = new Intl.NumberFormat('es-EC');
   const sortEs = (a, b) => a.localeCompare(b, 'es');
-  const P = () => { const p = dash.params(); return {n: p.sat_niv ?? '', m: p.sat_mod || '', f: p.sat_fac || '', c: p.sat_car || '', q: p.sat_cue || ''}; };
+  const P = () => { const p = dash.params(); return {n: p.sat_niv ?? '', m: p.sat_mod || '', f: p.sat_fac || '', c: p.sat_car || '', q: p.sat_cue || '', d: p.sat_dep || ''}; };
   const all = () => { const d = dash.data('satisfaccion'); return d.status === 'ok' ? d.data : null; };
-  const filt = (rows, s, skip = {}) => rows.filter((r) => (!s.n || r.nivel === s.n) && (!s.m || r.modalidad === s.m) && (skip.f || !s.f || r.facultad === s.f) && (skip.c || !s.c || r.carrera === s.c) && (!s.q || r.cuestionario === s.q));
+  const filt = (rows, s, skip = {}) => rows.filter((r) => (!s.n || r.nivel === s.n) && (!s.m || r.modalidad === s.m) && (skip.f || !s.f || r.facultad === s.f) && (skip.c || !s.c || r.carrera === s.c) && (!s.q || r.cuestionario === s.q) && (skip.d || !s.d || r.departamento === s.d));
   const prom = (r) => r.p8 / 100; // Ítem 1 · Metodologías y estrategias innovadoras
   const val = (p) => p >= 0.875 ? 'alta' : p >= 0.75 ? 'media' : 'baja';
   const agg = (rows) => ({n: rows.length, p: d3.mean(rows, prom) || 0, alta: rows.filter((r) => val(prom(r)) === 'alta').length, media: rows.filter((r) => val(prom(r)) === 'media').length, baja: rows.filter((r) => val(prom(r)) === 'baja').length});
@@ -1618,6 +1638,7 @@ window.dash = (function () {
   dash.draw('sat-t-ambito', (el) => {
     const s = P();
     let t = s.c ? 'la carrera ' + s.c : s.f ? 'la Facultad de ' + s.f : 'todas las facultades';
+    if (s.d) t += ', ' + s.d.replace(/^Departamento/, 'departamento');
     const extra = [s.m && s.m.toLowerCase()].filter(Boolean);
     if (extra.length) t += ' (' + extra.join(', ') + ')';
     el.textContent = t;
@@ -1638,6 +1659,12 @@ window.dash = (function () {
     sel.value = s.f;
     sel.onchange = () => dash.setParams({sat_fac: sel.value || null, sat_car: null});
   });
+  dash.draw('sat-f-dep', (sel) => {
+    const s = P(); const r = filt(all() || [], s, {d: true});
+    sel.replaceChildren(new Option('Todos los departamentos', ''), ...[...new Set(r.map((x) => x.departamento).filter(Boolean))].sort(sortEs).map((d) => new Option(d, d)));
+    sel.value = s.d;
+    sel.onchange = () => dash.setParams({sat_dep: sel.value || null});
+  });
   dash.draw('sat-f-car', (sel) => {
     const s = P(); const r = filt(all() || [], s, {c: true});
     sel.replaceChildren(new Option('Todas las carreras', ''), ...[...new Set(r.map((x) => x.carrera))].sort(sortEs).map((c) => new Option(c, c)));
@@ -1648,7 +1675,7 @@ window.dash = (function () {
   bind('.pm-sat-niv', 'sat_niv', {sat_fac: null, sat_car: null});
   bind('.pm-sat-mod', 'sat_mod', {sat_car: null});
   bind('.pm-sat-cue', 'sat_cue');
-  document.querySelectorAll('.pm-sat-reset').forEach((b) => b.addEventListener('click', () => dash.setParams({sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null})));
+  document.querySelectorAll('.pm-sat-reset').forEach((b) => b.addEventListener('click', () => dash.setParams({sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null, sat_dep: null})));
 
   const tipShow = (box, tip, lines, x, y) => {
     tip.replaceChildren(...lines.map(([cls, t]) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; return d; }));
@@ -1792,6 +1819,23 @@ window.dash = (function () {
       b.style.width = (d.p * 100) + '%'; b.style.setProperty('--pm-c', d.p < 0.8 ? 'var(--utpl-rojo)' : d.p >= ref ? 'var(--utpl-azul)' : 'var(--utpl-azul-claro)');
       i.appendChild(b); w.append(sp, i); bar.appendChild(w);
       tr.append(td(d.c), td(d.f, 'pm-hide-narrow'), td(int.format(d.n), 'pm-num'), td(int.format(d.alta), 'pm-num'), td(int.format(d.media), 'pm-num'), td(int.format(d.baja), 'pm-num'), bar);
+      return tr;
+    }));
+  });
+
+  // Por departamento del docente
+  dash.draw('sat-d-tabla', (tb) => {
+    const r = all(), s = P(); if (!r) { tb.replaceChildren(); return; }
+    const base = filt(r, s, {d: true}), ref = agg(base).p;
+    const by = d3.groups(base, (x) => x.departamento || 'Sin departamento').map(([dp, rs]) => ({dp, ...agg(rs)})).filter((d) => !s.d || d.dp === s.d).sort((a, b) => b.p - a.p);
+    tb.replaceChildren(...by.map((d) => {
+      const tr = document.createElement('tr');
+      const bar = document.createElement('td'); const w = document.createElement('div'); w.className = 'pm-bar';
+      const sp = document.createElement('span'); sp.textContent = pct.format(d.p);
+      const i = document.createElement('i'); const b = document.createElement('b');
+      b.style.width = (d.p * 100) + '%'; b.style.setProperty('--pm-c', d.p < 0.8 ? 'var(--utpl-rojo)' : d.p >= ref ? 'var(--utpl-azul)' : 'var(--utpl-azul-claro)');
+      i.appendChild(b); w.append(sp, i); bar.appendChild(w);
+      tr.append(td(d.dp), td(int.format(d.n), 'pm-num'), td(int.format(d.alta), 'pm-num'), td(int.format(d.media), 'pm-num'), td(int.format(d.baja), 'pm-num'), bar);
       return tr;
     }));
   });
