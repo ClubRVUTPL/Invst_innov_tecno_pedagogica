@@ -32,15 +32,15 @@
 <script>
 /*__DATOS__*/
 window.dash = (function () {
-  const sets = { asignaturas: window.DATOS_ASIGNATURAS, avance: window.DATOS_AV.avance, guias: window.DATOS_AV.guias, docentes: window.DATOS_AV.docentes, deptos: window.DATOS_AV.deptos, satisfaccion: window.DATOS_SAT };
+  const sets = { asignaturas: window.DATOS_ASIGNATURAS.filter((r) => r.estado !== 'Sin evaluar'), avance: window.DATOS_AV.avance, guias: window.DATOS_AV.guias, docentes: window.DATOS_AV.docentes, deptos: window.DATOS_AV.deptos, satisfaccion: window.DATOS_SAT };
   const calcs = {}, draws = {}, order = [], cbs = [];
-  const defaults = { facultad: null, carrera: null, estado: null, av_mod: null, av_fac: null, av_car: null, av_vista: null, dep_mod: null, dep_fac: null, dep_dep: null, sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null, sat_dep: null, sat_vista: null };
+  const defaults = { modalidad: null, facultad: null, carrera: null, estado: null, av_mod: null, av_fac: null, av_car: null, av_vista: null, dep_mod: null, dep_fac: null, dep_dep: null, sat_niv: 'Grado', sat_mod: null, sat_fac: null, sat_car: null, sat_cue: null, sat_dep: null, sat_vista: null };
   if (window.AMBITO && window.AMBITO.def) Object.assign(defaults, window.AMBITO.def);
   let params = { ...defaults };
   const data = (id) => {
-    if (sets[id]) return { status: 'ok', data: sets[id], columns: Object.keys(sets[id][0] || {}), meta: [] };
+    if (sets[id]) { const d = id === 'asignaturas' && params.modalidad ? sets[id].filter((r) => r.modalidad === params.modalidad) : sets[id]; return { status: 'ok', data: d, columns: Object.keys(sets[id][0] || {}), meta: [] }; }
     const c = calcs[id];
-    if (c) { if (!c.value) c.value = c.fn(...c.inputs.map((i) => data(i).data)); return { status: 'ok', data: c.value, meta: [] }; }
+    if (c) { const key = params.modalidad || ''; if (!c.value || c.key !== key) { c.value = c.fn(...c.inputs.map((i) => data(i).data)); c.key = key; } return { status: 'ok', data: c.value, meta: [] }; }
     return { status: 'missing', data: [], meta: [] };
   };
   const run = (name) => document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
@@ -728,9 +728,17 @@ window.dash = (function () {
     <div class="pm-brand">UTPL · Universidad Técnica Particular de Loja</div>
     <h1>Aplicación de metodologías por carrera · Abril–agosto 2026</h1>
     <p>Promedio de aplicación de <b data-draw="t-prom" data-source="resumen" data-field="promedio">—</b> en <b data-draw="t-total" data-source="resumen" data-field="asignaturas">—</b> asignaturas de <span data-draw="t-ambito">—</span>; <b data-draw="t-mejorar" data-source="resumen" data-field="por_mejorar">—</b> no aplican la metodología. El estado «Por validar» se muestra como «No aplica».</p>
+    <p class="pm-head-cut">La evaluación se realizó en función de las actividades declaradas en el plan docente subido al sistema. <span data-draw="t-sineval"></span></p>
   </header>
 
   <div class="pm-filters" id="filtros">
+    <label>Modalidad
+      <select class="pm-f-modalidad" aria-label="Modalidad">
+        <option value="">Todas las modalidades</option>
+        <option value="A distancia y en línea">A distancia y en línea</option>
+        <option value="Presencial">Presencial</option>
+      </select>
+    </label>
     <label>Facultad
       <select class="pm-f-facultad" data-draw="f-facultad" data-source="asignaturas" aria-label="Facultad"></select>
     </label>
@@ -752,7 +760,7 @@ window.dash = (function () {
     <div class="pm-tile pm-t-main">
       <div class="pm-lbl">Asignaturas</div>
       <div class="pm-big" data-draw="k-total" data-source="resumen" data-field="asignaturas">—</div>
-      <div class="pm-sub">Con lista de cotejo de metodología</div>
+      <div class="pm-sub">Evaluadas con lista de cotejo de metodología</div>
     </div>
     <div class="pm-tile">
       <div class="pm-lbl"><span class="pm-dot pm-ok"></span>Aplica</div>
@@ -831,6 +839,7 @@ window.dash = (function () {
           <th data-field="asignatura"><button type="button" data-sort="asignatura">Asignatura</button></th>
           <th data-field="carrera" class="pm-hide-narrow"><button type="button" data-sort="carrera">Carrera de origen</button></th>
           <th data-field="facultad" class="pm-hide-narrow"><button type="button" data-sort="facultad">Facultad</button></th>
+          <th data-field="modalidad" class="pm-hide-narrow"><button type="button" data-sort="modalidad">Modalidad</button></th>
           <th data-field="porcentaje" class="pm-num"><button type="button" data-sort="porcentaje">% aplicación</button></th>
           <th data-field="estado"><button type="button" data-sort="estado">Estado</button></th>
           <th>Lista de cotejo</th>
@@ -919,6 +928,7 @@ window.dash = (function () {
     if (s.c !== 'Todas') el.textContent = 'la carrera ' + s.c + (s.f !== 'Todas' ? ' (' + s.f + ')' : '');
     else if (s.f !== 'Todas') el.textContent = 'la Facultad de ' + s.f;
     else el.textContent = 'todas las facultades';
+    const m = dash.params().modalidad; if (m) el.textContent += ', modalidad ' + m.toLowerCase();
   });
 
 }
@@ -947,6 +957,15 @@ window.dash = (function () {
   });
   document.querySelectorAll('.pm-f-estado').forEach((sel) => {
     sel.addEventListener('change', () => dash.setParams({estado: sel.value || null}));
+  });
+  document.querySelectorAll('.pm-f-modalidad').forEach((sel) => {
+    sel.addEventListener('change', () => dash.setParams({modalidad: sel.value || null, facultad: null, carrera: null}));
+  });
+  dash.onData(() => { document.querySelectorAll('.pm-f-modalidad').forEach((sel) => { sel.value = dash.params().modalidad ?? ''; }); });
+  dash.draw('t-sineval', (el) => {
+    const p = dash.params();
+    const n = window.DATOS_ASIGNATURAS.filter((r) => r.estado === 'Sin evaluar' && (!p.modalidad || r.modalidad === p.modalidad) && (!p.facultad || r.facultad === p.facultad) && (!p.carrera || r.carrera === p.carrera)).length;
+    el.textContent = n ? new Intl.NumberFormat('es-EC').format(n) + (n === 1 ? ' asignatura presencial no se evaluó' : ' asignaturas presenciales no se evaluaron') + ' porque su plan docente no está disponible en el sistema; los resultados corresponden solo a las asignaturas evaluadas.' : '';
   });
   dash.onData(() => {
     document.querySelectorAll('.pm-f-estado').forEach((sel) => { sel.value = dash.params().estado ?? ''; });
@@ -1197,7 +1216,7 @@ window.dash = (function () {
       const dot = document.createElement('span'); dot.className = 'pm-dot ' + (estadoCls[r.estado] || '');
       const tx = document.createElement('span'); tx.textContent = r.estado;
       sp.append(dot, tx); est.appendChild(sp);
-      tr.append(td(String(r.n), 'pm-num'), td(r.asignatura), td(r.carrera, 'pm-hide-narrow'), td(r.facultad, 'pm-hide-narrow'), td(T.pct.format(Number(r.porcentaje)), 'pm-num'), est, link(r.lista_cotejo));
+      tr.append(td(String(r.n), 'pm-num'), td(r.asignatura), td(r.carrera, 'pm-hide-narrow'), td(r.facultad, 'pm-hide-narrow'), td(r.modalidad, 'pm-hide-narrow'), td(T.pct.format(Number(r.porcentaje)), 'pm-num'), est, link(r.lista_cotejo));
       return tr;
     }));
   });
